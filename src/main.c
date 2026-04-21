@@ -104,7 +104,8 @@ void app_main(void) {
   motor_init();
 
   // Init Network (SSID/PASS from request)
-  wifi_connect_init("Nhat Khanh", "0989709584");
+  wifi_connect_init("Your_SSID",
+                    "Your_Password"); // enter your SSID and Password
 
   // Init WebSocket Server
   web_controller_init();
