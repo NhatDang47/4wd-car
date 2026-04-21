@@ -13,13 +13,14 @@ Source code distribution for controlling an active 4-wheel drive (4WD) rover usi
 * **PWM Ramping Logic:** Integrates a smooth acceleration mechanism to overcome initial static friction while protecting hardware from high peak startup currents (Peak Current Protection).
 * **Power Saving Mode:** Automatically drops PWM down to a maintenance level (Save Mode) after the vehicle has gained momentum to extend battery life.
 * **Safety Failsafe:** Automatic braking (Short Brake) activates immediately if network connection is lost or no signal is received (Heartbeat timeout > 600ms).
+* **Smart WiFi & AP Fallback:** Automatically saves WiFi credentials to Flash memory (NVS). Broadcasts its own WiFi network (AP Mode) named `4wd-car` if the connection fails, featuring a Web UI to configure a new network or disconnect directly from the browser.
 * **Modular Architecture:** Clear separation between Hardware Driver, Network Manager, and Application Logic.
 
 ---
 
 ## 🛠 Hardware Architecture
 
-### Components
+### Components 
 * **MCU:** ESP32 Dev Kit V1
 * **Motor Driver:** 2x L298N Dual H-Bridge
 * **Actuators:** 4x DC Gear Motors
@@ -42,7 +43,7 @@ Source code distribution for controlling an active 4-wheel drive (4WD) rover usi
 .
 ├── lib/
 │   ├── MotorDrive/      # LEDC PWM & Kinematics Driver
-│   ├── WiFiManager/     # WiFi Connection Handler (STA Mode)
+│   ├── WiFiManager/     # WiFi Connection Handler (STA & AP Fallback) & NVS Storage
 │   └── WebController/   # WebSocket Server & Web UI (HTML/JS)
 ├── src/
 │   └── main.c           # Application Entry point & State Machine
@@ -73,11 +74,11 @@ git clone https://github.com/NhatDang47/4wd-car.git
 cd 4wd-car
 ```
 
-2. **Configure WiFi:** 
-Open `src/main.c` and change the WiFi network credentials in the `wifi_connect_init` function:
+2. **Configure WiFi via Web UI:** 
+On the first boot, the ESP32 has no saved network and will automatically broadcast a WiFi network named `4wd-car` (no password). Connect to this network, go to IP `192.168.4.1` on your browser, and enter your home WiFi credentials. The system will save them for future use. The network initialization in `src/main.c` is:
 ```c
-// Change SSID and Password to match your WiFi network
-wifi_connect_init("Your_SSID", "Your_Password"); 
+// Init WiFi (Load from NVS or Fallback to AP Mode)
+wifi_manager_init(); 
 ```
 
 3. **Menuconfig (optional):**

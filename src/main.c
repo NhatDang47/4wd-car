@@ -103,9 +103,8 @@ void app_main(void) {
   // Init Hardware
   motor_init();
 
-  // Init Network (SSID/PASS from request)
-  wifi_connect_init("Your_SSID",
-                    "Your_Password"); // enter your SSID and Password
+  // Init Network (loads from NVS or fallback to AP mode)
+  wifi_manager_init();
 
   // Init WebSocket Server
   web_controller_init();

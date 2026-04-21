@@ -13,6 +13,7 @@ Bản phân phối mã nguồn điều khiển xe 4 bánh chủ động (4WD) s�
 * **PWM Ramping Logic:** Tích hợp cơ chế tăng tốc mượt mà để vượt qua ma sát tĩnh ban đầu, đồng thời bảo vệ phần cứng khỏi dòng khởi động quá cao (Peak Current Protection).
 * **Power Saving Mode:** Tự động điều chỉnh giảm PWM xuống mức duy trì (Save Mode) sau khi xe đã đạt quán tính nhằm kéo dài thời lượng pin.
 * **Safety Failsafe:** Tính năng tự động phanh (Short Brake) kích hoạt ngay lập tức nếu mất kết nối mạng hoặc không nhận được tín hiệu (Heartbeat timeout > 600ms).
+* **Smart WiFi & AP Fallback:** Tự động lưu thông tin WiFi vào Flash (NVS). Tự động phát WiFi (AP Mode) với tên `4wd-car` nếu mất kết nối, cho phép cấu hình mạng mới hoặc ngắt kết nối trực tiếp trên giao diện Web.
 * **Kiến Trúc Module (Modular Architecture):** Mã nguồn được phân chia rõ ràng giữa tầng tương tác phần cứng (Hardware Driver), quản lý kết nối mạng (Network Manager) và logic ứng dụng (Application Logic).
 
 ---
@@ -42,7 +43,7 @@ Bản phân phối mã nguồn điều khiển xe 4 bánh chủ động (4WD) s�
 .
 ├── lib/
 │   ├── MotorDrive/      # Driver điều khiển LEDC PWM & Kinematics
-│   ├── WiFiManager/     # Xử lý kết nối WiFi (STA Mode)
+│   ├── WiFiManager/     # Xử lý kết nối WiFi (STA & AP Fallback) & NVS Storage
 │   └── WebController/   # Server WebSocket & Giao diện Web UI (HTML/JS)
 ├── src/
 │   └── main.c           # Entry point của ứng dụng & State Machine
@@ -73,11 +74,11 @@ git clone https://github.com/NhatDang47/4wd-car.git
 cd 4wd-car
 ```
 
-2. **Cấu hình WiFi:** 
-Mở file `src/main.c` và thay đổi thông tin mạng WiFi của bạn ở hàm `wifi_connect_init`:
+2. **Cấu hình WiFi qua giao diện Web:** 
+Trong lần chạy đầu tiên, mạch chưa có thông tin WiFi nên sẽ tự động phát mạng tên `4wd-car` (không mật khẩu). Bạn dùng điện thoại kết nối vào, truy cập IP `192.168.4.1` để nhập WiFi nhà bạn. Hệ thống sẽ lưu lại và tự động kết nối cho các lần sau. Lệnh khởi tạo mạng nằm trong `src/main.c`:
 ```c
-// Thay đổi SSID và Password tương ứng với mạng WiFi của bạn
-wifi_connect_init("Your_SSID", "Your_Password"); 
+// Khởi tạo WiFi (Đọc NVS hoặc chuyển sang AP Mode)
+wifi_manager_init(); 
 ```
 
 3. **Cấu hình Menuconfig (tuỳ chọn):**
