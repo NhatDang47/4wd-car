@@ -1,0 +1,21 @@
+CompileFlags:
+  Add:
+    - "-isystem"
+    - "~/.platformio/packages/toolchain-xtensa-esp32/xtensa-esp32-elf/include"
+    - "-isystem"
+    - "~/.platformio/packages/toolchain-xtensa-esp32/lib/gcc/xtensa-esp32-elf/12.2.0/include" 
+  Remove:
+    - "-fno-shrink-wrap"
+    - "-fno-tree-switch-conversion"
+    - "-fstrict-volatile-bitfields"
+    - "-mlongcalls"
+    - "-fmax-errors=*"
+    - "-falign-*"
+    - "-mlongcalls"
+    - "-fno-tree-loop-distribute-patterns"
+
+Diagnostics:
+  Suppress:
+    - "drv_unknown_argument"
+    - "pp_file_not_found"
+    - "unused-includes"
